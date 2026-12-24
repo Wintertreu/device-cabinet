@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Device Cabinet · Joanna Winter</title>
+<meta name="description" content="A free tool for novel writers: pick a stylistic device for your scene, set the dose and copy a prompt for your AI. By Joanna Winter.">
+<style>
+:root{color-scheme:dark;--bg:#26122c;--wood:#3b1d44;--wood2:#4a2755;--paper:#f6f1e9;--ink:#28202e;--copper:#d58d55;--cream:#fff8ec;--soft:#dccbdc;--red:#a01a31}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--cream);font:17px/1.55 Georgia,"Times New Roman",serif;overflow-x:clip}
+.band{max-width:1240px;margin:auto;padding:clamp(24px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px}h2{font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin:0 0 10px}h3{font-size:22px;line-height:1.2;margin:0}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--copper)}
+button,select,input,textarea{font:16px/1.4 system-ui,sans-serif}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+.main{background:var(--copper);color:var(--bg);font-weight:700;border:0;border-radius:999px;padding:14px 24px;min-height:44px}
+.ghost{background:none;color:var(--cream);border:2px solid var(--copper);border-radius:999px;padding:10px 18px;min-height:44px}
+label{font:600 15px/1.4 system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<header class="band" style="padding-bottom:0">
+<h1>The Device Cabinet</h1>
+<p>Pick a stylistic device for your scene, decide how much of it you want, and write the line yourself. The cabinet has 24 devices for novelists, plus five to handle with care, and gives you a prompt for ChatGPT, Claude or the AI you use.</p>
+</header>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.cab{background:var(--wood);border:3px solid #15081a;border-radius:10px 10px 4px 4px;padding:16px;box-shadow:inset 0 0 0 2px #5d3569,0 14px 0 -6px #15081a}
+.cab p{font:600 15px/1.4 system-ui,sans-serif;color:var(--soft);margin:0 0 8px}
+.cab p:not(:first-child){margin-top:18px}
+.dr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dr.w{grid-template-columns:minmax(0,1fr)}
+.dr button{background:linear-gradient(var(--wood2),#412049);color:var(--cream);border:2px solid #1d0c23;border-radius:4px;min-height:74px;padding:10px 8px 28px;position:relative;font-weight:600}
+.dr.w button{min-height:52px;padding:10px 48px 10px 14px;text-align:left}
+.dr button::after{content:"";position:absolute;left:50%;bottom:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffdcb8,var(--copper) 45%,#7e4a3a)}
+.dr.w button::after{left:auto;right:18px;bottom:calc(50% - 7px)}
+.dr button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--copper)}
+.cab input{width:100%;min-height:44px;margin-top:6px;border-radius:4px;border:2px solid #1d0c23;background:var(--paper);color:var(--ink);padding:8px 12px}
+.card{background:var(--paper);color:var(--ink);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.card.on{box-shadow:0 0 0 4px var(--copper)}
+.card p{margin:8px 0 0}.card .ex{font-size:19px;line-height:1.45;border-block:1px solid #d9cdbf;padding:10px 0;margin:12px 0}
+.why{color:var(--red);font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.act button{min-height:44px;border-radius:999px;padding:8px 16px;border:2px solid var(--ink);background:none;color:var(--ink)}
+.act button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.act .no[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="band work" aria-label="Cabinet">
+<div class="cab">
+<p>What should this scene do?</p><div class="dr" id="moods"></div>
+<p>Or open a whole drawer</p><div class="dr w" id="drawers"></div>
+<p><label for="q">Find a device</label><input id="q" type="search" placeholder="zeugma, secrets, dialogue" autocomplete="off"></p>
+</div>
+<div><h2 id="ttl" aria-live="polite"></h2><p id="sub"></p><div id="cards"></div></div>
+</section>
+
+<style>
+.pre{background:#1a0b1f}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+.pick{background:var(--wood);border-radius:8px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.pick div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+select,textarea{background:var(--paper);color:var(--ink);border:2px solid #1d0c23;border-radius:6px;padding:9px 12px;min-height:44px;max-width:100%}
+.pick select{flex:1 1 190px}textarea{width:100%;display:block;margin:6px 0 16px;resize:vertical}
+pre{background:var(--paper);color:var(--ink);border-radius:10px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 ui-monospace,Menlo,monospace;max-height:640px;overflow:auto;margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="pre"><section class="band two" aria-label="Your prompt">
+<div>
+<h2>Set the dose</h2>
+<p>Choose up to three devices. With more than three in one scene, readers start to notice the devices and lose the story.</p>
+<div id="picks"></div>
+<label for="scene">What happens in the scene, and who is telling it?</label>
+<textarea id="scene" rows="3" placeholder="She came to end the engagement. He has just found out why. Her point of view."></textarea>
+<label for="text">Your passage</label>
+<textarea id="text" rows="6" placeholder="Paste a few paragraphs, or leave this empty and add them in the chat."></textarea>
+<label for="voice">Anything the AI should know about your author voice</label>
+<textarea id="voice" rows="2" placeholder="My heroine makes jokes when she is frightened."></textarea>
+</div>
+<div>
+<h2>Your prompt</h2>
+<pre id="out" tabindex="0"></pre>
+<div class="row"><button class="main" id="copy">Copy the prompt</button><button class="ghost" id="reset">Clear my passage and picks</button><span id="msg" role="status"></span></div>
+</div>
+</section></div>
+
+<section class="band two">
+<div><h2>My devices</h2>
+<p>Mark a device “Always mine” if it belongs to your author voice, and “Not for me” if you never want to see it. Both go into every prompt.</p>
+<p id="mine"></p>
+<p>Your list and your passage are saved in this browser and nowhere else.</p>
+<button class="ghost" id="copylist">Copy my list</button></div>
+<div><h2>What the AI does with your prompt</h2>
+<p>It quotes the places in your passage where a device could go and describes what you could do there. It writes finished sentences only if you ask, because the sentence is your decision.</p>
+<p>When the chapter is done, you can check it for habits you didn’t choose with <a href="https://wintertreu.github.io/ai-slop-finder-for-novels/">The AI Slop Finder for Novel Writers</a>.</p></div>
+</section>
+</main>
+<footer class="band" style="border-top:1px solid #5d3569"><p>By Joanna Winter, <a href="https://joanna-winter.com">joanna-winter.com</a>. All examples were written for this page. Free to use and share with credit; not for sale.</p></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='device-cabinet-v1';
+const OFTEN=['Once in this scene','Once in this chapter','Two or three times in this scene','Several times across the book'],WHERE=['Anywhere','Only in dialogue','Only in the narration'];
+// id, name, drawer, what it is, what the reader gets, when it gets annoying, example, how often, where
+const D=[
+['chekhov','Chekhov’s gun','story','If you draw attention to something, it has to matter later. If it never does, cut it.','The solution feels fair, because the reader has already seen it and could have worked it out.','You point at the object so hard that nobody is surprised when it comes back.','In chapter three, she learns to pick a lock because she is bored. In chapter twenty, someone locks her in.',3,0],
+['foreshadow','Foreshadowing','story','A hint at something that hasn’t happened yet.','The reader starts to worry before the character does.','Every chapter ends with a warning, and nothing comes of most of them.','“Those are only the east stairs,” said the housekeeper. “We don’t use them after dark, on account of the damp.”',1,0],
+['medias','In medias res','story','You start in the middle of the events, and the reader learns later how it came to this.','The reader has a question in the first line and keeps going to get the answer.','The next three pages are backstory, and the scene stands still.','“Stop shouting and hold the horse,” said the bride.',1,0],
+['herring','Red herring','story','A clue that leads the reader to the wrong conclusion.','The reader suspects someone and enjoys being wrong.','The false clue has no explanation of its own, so the reader feels cheated.','The gardener lied about where he was on Friday. In chapter twelve, we learn that he was taking dancing lessons.',3,0],
+['bomb','Ticking time bomb','story','A deadline the characters can’t move.','Every delay costs something, so even a quiet conversation is tense.','You extend the deadline, and then you do it again.','The wedding was on Sunday. It was Friday, and she still hadn’t told him her real name.',3,0],
+['eucat','Eucatastrophe','story','Disaster looks certain, and then one sudden turn saves the characters.','Relief, and often tears, because the reader had given up hope along with the character.','Nothing earlier in the book made the rescue possible, so it looks like luck.','She had run out of ways to avoid marrying Lord Crewe. The vicar asked whether anyone objected, the door opened, and in came the first Lady Crewe, in excellent health.',1,0],
+['unreliable','Unreliable narrator','story','The person telling the story is wrong, or lying.','The reader compares what the narrator says with what she shows, and draws her own conclusion.','The lie comes out only at the end, and there was no way to suspect it.','I hardly noticed him that evening. He wore a gray coat with four buttons, and the second one was loose.',3,2],
+['dramatic','Dramatic irony','story','The reader knows something the character doesn’t.','An ordinary line becomes frightening or funny, because the reader hears what it means.','The character could have found out long ago with one simple question.','In chapter four, we watch him forge the will. In chapter five, she tells him, “You’re the only one here I trust.”',1,0],
+['bathos','Bathos','sentence','A sudden drop from the grand to the ridiculous.','The reader laughs, and a hero who has just been too impressive becomes likable.','You use it in a scene where you wanted the reader to cry.','He had crossed two countries to stand before her, wounded and magnificent, and he had done it with his breeches on backward.',0,0],
+['defam','Defamiliarization','sentence','You describe an ordinary thing as if nobody had a name for it.','The reader looks again at something she has seen a hundred times, and it is strange.','The reader has to solve a riddle to find out that it was a teapot.','The guests showed one another their teeth, and the music started.',0,2],
+['leitwort','Leitwortstil','sentence','A word or phrase comes back on purpose, because it belongs to a theme of the book.','The reader remembers the earlier scene without a flashback.','The phrase comes back in every chapter, and nothing about it has changed.','Chapter two: “Home by six,” he said, and kissed her. Chapter nineteen: “Home by six,” she told the cat, and put on her coat.',3,0],
+['poly','Polysyndeton','sentence','You repeat “and” or “or” between all the items, although the grammar needs it only once.','The sentence slows down, and every item counts. It suits a character who can’t stop.','It appears in every emotional scene, until the reader hears the “and” more than the feeling.','She drove past the bakery and the school and the bar and the bench, and then she drove past them all again.',0,2],
+['asyn','Asyndeton','sentence','You leave out the “and” or “but” that readers expect between words or clauses.','The sentence speeds up, and the reader has no time to stop.','The whole chapter is written this way, and nothing is fast anymore.','She took the stairs, the gate, the lane, the wall.',0,2],
+['zeugma','Zeugma','sentence','One word, usually a verb, goes with two others and means something different each time.','A small surprise in the middle of the sentence, and a narrator the reader wants to listen to.','There are two on one page. The second one looks like showing off.','By midnight he had lost forty pounds and his temper, and he missed only the forty pounds.',0,2],
+['litotes','Litotes','sentence','You say something by denying its opposite, so “not sorry” means glad.','The reader notices how much the character is holding back.','Everybody in the book talks like this, including the villain and the child.','He had left her in March. She was not sorry to see April.',0,0],
+['hypallage','Hypallage','sentence','The adjective belongs to one word and is attached to another, often moving from a person to a thing.','The reader gets the feeling in one word, and you don’t have to name it in a sentence of its own.','Every object in the room has a mood.','He made her a sleepless cup of coffee and didn’t ask.',0,2],
+['fis','Free indirect speech','sentence','A third-person narrator takes over the character’s own words and opinions, without quotation marks or “she thought.”','The reader is inside the character’s head and can still see where she is wrong.','Two characters do it in one scene, and the reader loses track of whose opinion it is.','Mr. Ashby bowed. He was charming, of course. Men with three mortgages always were.',2,2],
+['apophasis','Apophasis','dialogue','You say something by announcing that you won’t say it.','The insult arrives with perfect manners, and the other character can’t object.','The same character does it in every argument.','“I shan’t mention the state of your cravat.”',0,1],
+['accismus','Accismus','dialogue','A character refuses something she badly wants.','The reader sees through her at once and enjoys knowing more than the hero.','She is still pretending when any sensible person would have said yes.','“Dance with you? No, thank you. I’m quite worn out.” She had already put down her glass.',0,1],
+['aporia','Aporia','dialogue','A character expresses doubt, and the doubt can be real or faked.','With a liar, the reader watches her gain time. With an honest character, the reader sees her struggle.','Nobody in the scene ever commits to an answer.','“Did I send that letter? I really couldn’t say. One sends so many letters.”',0,1],
+['metanoia','Metanoia','dialogue','A character takes back what she has just said and says it again, stronger, weaker or safer.','The reader hears both versions and can tell which one is true.','Every declaration of love comes with a correction.','“I missed you. Your library. I missed your library.”',0,1],
+['innuendo','Innuendo','dialogue','A harmless sentence with a second meaning that isn’t harmless.','The reader gets the heat, and the characters can deny everything.','A character explains it, or laughs at it.','“You ride very well, Miss Lark.” “I’m told it helps that I like to hold the reins.”',0,1],
+['antan','Antanaclasis','dialogue','The same word comes back with a different meaning.','One character takes the other one’s word and wins the round with it.','It goes back and forth for a whole page, and the conversation turns into AI ping pong.','“Mind the step, Your Grace.” “I mind everything about this house.”',0,1],
+['subtext','Subtext','dialogue','The characters talk about one thing and mean another.','The reader works out the real conversation for herself and believes it more.','The narration explains afterward what they meant.','“Did you eat?” he asked. It was two in the morning, and he was still wearing his coat.',2,1],
+['simile','Simile','care','You compare two things with “like” or “as.”','The reader sees something faster than you could describe it.','Nobody can picture the comparison, or there are three for one thing.','He held the baby like a man who has been given a lit candle and no table.',0,0],
+['personif','Personification','care','You give human qualities to something that isn’t human, such as an object, an animal or an idea.','It suits a narrator who sees the world that way, such as a child.','Hearts, eyes and hands do things the character should be doing.','The old car coughed twice and refused to discuss it further.',1,2],
+['anaphora','Anaphora','care','Several sentences or clauses in a row start with the same words.','A speech gets a rhythm, and the reader feels how sure the character is.','It happens in ordinary narration, where nobody is giving a speech.','“You knew about the money. You knew about my brother. You knew, and you let me pour your tea.”',1,1],
+['antithesis','Antithesis','care','You set two opposites against each other in the same sentence pattern.','The contrast is clear and easy to remember.','You deny something nobody had thought of, only to announce the opposite: “It wasn’t fear. It was recognition.”','He was generous with his money and stingy with his reasons.',1,0],
+['pathetic','Pathetic fallacy','care','You give human feelings to nature: the weather, the sea, a season or a plant. It is a kind of personification, and it often mirrors a character’s mood.','The reader sees the landscape the way a grieving, furious or happy character sees it.','The sky weeps at every breakup, and the sun smiles at every wedding.','The sea had been sulking since he left. On the day of his wedding, it threw itself at the harbor wall.',1,2]
+].map(([id,name,dr,is,gets,bad,ex,o,w])=>({id,name,dr,is,gets,bad,ex,o,w})),by=Object.fromEntries(D.map(d=>[d.id,d]));
+const M={
+dread:['Dread','frighten the reader',{foreshadow:'The hint comes before the danger, so the reader is worried in a room where nothing has happened yet.',defam:'An ordinary dinner is enough to frighten the reader if you describe it as something unfamiliar.',dramatic:'The reader knows who is behind the door, and your heroine is about to open it.'}],
+banter:['Banter','let two people spar',{apophasis:'It is an insult with good manners, so the other character has to answer in the same way.',antan:'One of them wins a round with the other one’s own word. Once is enough.',innuendo:'They can say what they want and deny it a second later.'}],
+longing:['Longing','make the reader ache for them',{accismus:'She turns him down, and the reader can see how much it costs her.',subtext:'He asks about dinner because he can’t ask the other question.',hypallage:'You can put his bad night into one adjective and move on.'}],
+grief:['Grief','show a loss',{litotes:'She says less than she feels, and the reader fills in the rest.',leitwort:'A phrase from a happy chapter comes back, and now there is nobody to answer it.',poly:'She goes on listing things because she can’t face the moment when the list is over.'}],
+speed:['Speed','keep the pages turning',{asyn:'Without the “and,” the reader runs along with her.',medias:'You skip the arrival and the greetings and begin where the trouble is.',bomb:'The reader counts the hours while your characters are arguing.'}],
+secrets:['Secrets','hide something',{herring:'The reader is busy with the wrong suspect while the real one pours the tea.',unreliable:'Your narrator says it didn’t matter to her, and then describes it in far too much detail.',aporia:'A liar who “really couldn’t say” gains a minute, and the reader sees her use it.'}],
+comedy:['Comedy','make the reader laugh',{bathos:'You build your hero up for half a sentence, and then you mention his breeches.',zeugma:'The joke is over in one verb, and the story keeps moving.',fis:'Your heroine’s wrong opinion is right there in the narration, and the reader knows better.'}],
+relief:['Happy ending','give the reader relief',{eucat:'The reader has given up hope, and then the door opens.',chekhov:'What saves them was in the book all along, so the ending is fair.',metanoia:'He says it wrong, corrects himself, and she has already heard the truth.'}]};
+const R={story:['Story','These work across a scene or the whole book.'],sentence:['Sentence','These work inside a sentence or a paragraph.'],dialogue:['Dialogue','These are for characters who talk around the truth, or say too much of it.'],care:['Handle with care','All five are good devices. They also turn up in AI drafts when nobody asked for them, so use them on purpose and keep the dose small.']};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let s={view:'banter',picks:[['apophasis',0,1]],mine:{},scene:'',text:'',voice:'',q:''};
+const load=o=>{if(!o||typeof o!=='object')return;for(const k of['scene','text','voice'])if(typeof o[k]==='string')s[k]=o[k];if(M[o.view]||R[o.view])s.view=o.view;if(Array.isArray(o.picks))s.picks=o.picks.filter(p=>by[p?.[0]]&&OFTEN[p[1]]&&WHERE[p[2]]).slice(0,3);if(o.mine)s.mine=Object.fromEntries(Object.entries(o.mine).filter(([k,v])=>by[k]&&(v==='yes'||v==='no')))};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const names=v=>D.filter(d=>s.mine[d.id]===v).map(d=>d.name);
+const say=t=>{$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',5000)};
+
+function prompt(){
+ const L=['You are helping a novelist use stylistic devices on purpose. I choose the devices and I write the sentences. You show me where they could go.',''];
+ if(s.scene.trim())L.push('THE SCENE',s.scene.trim(),'');
+ L.push('THE DEVICES I WANT');
+ if(s.picks.length)s.picks.forEach(([id,o,w],i)=>{const d=by[id];L.push(`${i+1}. ${d.name}: ${d.is}`,`   Dose: ${OFTEN[o].toLowerCase()}, ${WHERE[w].toLowerCase()}.`,`   Too much looks like this: ${d.bad}`)});
+ else L.push('I have not chosen any yet. Suggest three that suit the scene, say why in one sentence each, and wait for my choice.');
+ const y=names('yes'),n=names('no').filter(x=>!s.picks.some(p=>by[p[0]].name===x));
+ if(y.length||n.length||s.voice.trim()){L.push('','MY AUTHOR VOICE');
+  if(y.length)L.push('These belong to my author voice, so leave them where you find them: '+y.join(', ')+'.');
+  if(n.length)L.push('I never use these, so don’t suggest them: '+n.join(', ')+'.');
+  if(s.voice.trim())L.push(s.voice.trim())}
+ L.push('','WHAT YOU DO',
+ '- For each device, find up to three places in my passage where it could go. Quote my exact words for every place.',
+ '- For each place, describe in one sentence what I could do there and what the reader would get from it. Describe the direction and leave the sentence to me.',
+ '- Tell me which place you would choose, and why. The dose is the most I want to end up with, so I will not use them all.',
+ '- If a device doesn’t suit this passage, say so and give the reason. Don’t force it in.',
+ '- If a device works across the whole book, tell me what I would have to set up earlier or pay off later.',
+ '- If my passage already uses one of the devices, point it out before you suggest more.',
+ '- Don’t rewrite, cut or polish anything else. Don’t add similes, lists of three or closing lessons of your own.',
+ '- Write finished versions only if I ask for them, and then stay with the words and the rhythm of my passage.',
+ '','End with: “Which of these do you want to write?”','','MY PASSAGE',s.text.trim()||'(I will paste it below.)');
+ return L.join('\n')}
+
+function draw(){
+ const q=s.q.trim().toLowerCase(),m=!q&&M[s.view];
+ $('moods').innerHTML=Object.entries(M).map(([k,v])=>`<button data-view="${k}" aria-pressed="${!q&&s.view===k}">${v[0]}</button>`).join('');
+ $('drawers').innerHTML=Object.entries(R).map(([k,v])=>`<button data-view="${k}" aria-pressed="${!q&&s.view===k}">${v[0]} (${D.filter(d=>d.dr===k).length})</button>`).join('');
+ const moodOf=d=>Object.values(M).filter(v=>v[2][d.id]).map(v=>v[0]+' '+v[1]).join(' ');
+ const list=q?D.filter(d=>[d.name,d.is,d.gets,R[d.dr][0],moodOf(d)].join(' ').toLowerCase().includes(q)):m?Object.keys(m[2]).map(i=>by[i]):D.filter(d=>d.dr===s.view);
+ $('ttl').textContent=q?`${list.length} found`:m?`Three devices to ${m[1]}`:R[s.view][0];
+ $('sub').textContent=q?(list.length?'':'Try a shorter word, or open a drawer.'):m?'Read the examples first. The one you enjoy is a good place to start.':R[s.view][1];
+ $('cards').innerHTML=list.map(d=>{const on=s.picks.some(p=>p[0]===d.id);return `<article class="card${on?' on':''}"><h3>${d.name}</h3><p>${d.is}</p><p class="ex">${d.ex.replace("” “","”<br>“")}</p>${m?`<p><span class="why">Why here:</span> ${m[2][d.id]}</p>`:''}<p><b>What the reader gets:</b> ${d.gets}</p><p><b>When it gets annoying:</b> ${d.bad}</p><div class="act"><button data-pick="${d.id}" aria-pressed="${on}">${on?'In my prompt':'Use it in this scene'}</button><button data-mine="${d.id}" data-v="yes" aria-pressed="${s.mine[d.id]==='yes'}">Always mine</button><button class="no" data-mine="${d.id}" data-v="no" aria-pressed="${s.mine[d.id]==='no'}">Not for me</button></div></article>`}).join('');
+ const opt=(a,x)=>a.map((t,i)=>`<option value="${i}"${i===x?' selected':''}>${t}</option>`).join('');
+ $('picks').innerHTML=s.picks.map(([id,o,w],i)=>`<div class="pick"><b>${by[id].name}</b><button class="ghost" data-pick="${id}" aria-label="Remove ${by[id].name}">Remove</button><div><select id="often${i}" data-i="${i}" data-f="1" aria-label="How often, ${by[id].name}">${opt(OFTEN,o)}</select><select id="where${i}" data-i="${i}" data-f="2" aria-label="Where, ${by[id].name}">${opt(WHERE,w)}</select></div></div>`).join('')||'<p>You haven’t picked a device yet. The prompt will ask the AI to suggest three.</p>';
+ out()}
+function out(){
+ $('out').textContent=prompt();
+ const y=names('yes'),n=names('no');
+ $('mine').textContent=y.length||n.length?[y.length&&'Always mine: '+y.join(', ')+'.',n.length&&'Not for me: '+n.join(', ')+'.'].filter(Boolean).join(' '):'Your list is still empty.';
+ save()}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch{const r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r);say('Copying was blocked. Select the text and copy it by hand.')}}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const {view,pick,mine,v}=b.dataset;
+ if(view){s.view=view;s.q=$('q').value='';draw();document.querySelector(`[data-view="${view}"]`).focus({preventScroll:true});if(innerWidth<=820)$('ttl').scrollIntoView({block:'start'})}
+ else if(pick){const i=s.picks.findIndex(p=>p[0]===pick);
+  if(i>=0)s.picks.splice(i,1);else if(s.picks.length>2){b.textContent='Three is the limit. Remove one first.';return}else s.picks.push([pick,by[pick].o,by[pick].w]);
+  draw();document.querySelector(`#cards [data-pick="${pick}"]`)?.focus({preventScroll:true})}
+ else if(mine){if(s.mine[mine]===v)delete s.mine[mine];else s.mine[mine]=v;draw();document.querySelector(`[data-mine="${mine}"][data-v="${v}"]`)?.focus({preventScroll:true})}
+ else if(b.id==='copy')copy(prompt(),'Copied. Paste it into a new chat.');
+ else if(b.id==='copylist')copy($('mine').textContent,'').then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy my list',2500)});
+ else if(b.id==='reset'){s.picks=[];for(const k of['scene','text'])s[k]=$(k).value='';draw();say('Cleared. Your own list is still there.')}
+});
+document.addEventListener('change',e=>{const {i,f}=e.target.dataset;if(f){s.picks[i][f]=+e.target.value;out()}});
+for(const k of['scene','text','voice'])$(k).addEventListener('input',e=>{s[k]=e.target.value;out()});
+$('q').addEventListener('input',e=>{s.q=e.target.value;draw()});
+const start=d=>{try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}load(d);for(const k of['scene','text','voice'])$(k).value=s[k];draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>s);
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body></html>
